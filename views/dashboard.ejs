@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Dashboard</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <div class="sidebar">
+
+        <h2>Expense Tracker</h2>
+
+        <a href="/dashboard">Dashboard</a>
+
+        <a href="/logout">Logout</a>
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+
+    <div class="main-content">
+
+        <!-- TOP SECTION -->
+
+        <div class="top-section">
+
+            <div class="card total-card">
+
+                <h2>Total Expense</h2>
+
+                <h1>₹ <%= total %></h1>
+
+            </div>
+
+        </div>
+
+        <!-- ADD EXPENSE FORM -->
+
+        <div class="expense-form">
+
+            <h2>Add Expense</h2>
+
+            <form action="/add-expense" method="POST">
+
+                <input 
+                    type="text" 
+                    name="title" 
+                    placeholder="Expense Title" 
+                    required
+                >
+
+                <input 
+                    type="number" 
+                    name="amount" 
+                    placeholder="Amount" 
+                    required
+                >
+
+                <select name="category">
+
+                    <option>Food</option>
+                    <option>Travel</option>
+                    <option>Shopping</option>
+                    <option>Bills</option>
+                    <option>Entertainment</option>
+
+                </select>
+
+                <button type="submit">
+                    Add Expense
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- CHART SECTION -->
+
+        <div class="chart-container">
+
+            <h2>Expense Analytics</h2>
+
+            <canvas id="expenseChart"></canvas>
+
+        </div>
+
+        <!-- AI SUGGESTION SECTION -->
+
+        <div class="ai-box">
+
+            <h2>AI Expense Suggestions</h2>
+
+            <% if(total > 10000){ %>
+
+                <p>
+                    ⚠️ Your expenses are high this month.
+                    Try reducing shopping and entertainment spending.
+                </p>
+
+            <% } else if(total > 5000){ %>
+
+                <p>
+                    👍 Your spending is moderate.
+                    Maintain a healthy budget balance.
+                </p>
+
+            <% } else { %>
+
+                <p>
+                    🎉 Excellent budgeting habits.
+                    Your expenses are well controlled.
+                </p>
+
+            <% } %>
+
+        </div>
+
+        <!-- RECENT EXPENSES -->
+
+        <div class="expense-list">
+
+            <h2>Recent Expenses</h2>
+
+            <% expenses.forEach(exp => { %>
+
+                <div class="expense-card">
+
+                    <!-- LEFT SIDE -->
+
+                    <div>
+
+                        <h3><%= exp.title %></h3>
+
+                        <p><%= exp.category %></p>
+
+                    </div>
+
+                    <!-- RIGHT SIDE -->
+
+                    <div class="expense-actions">
+
+                        <h2>₹ <%= exp.amount %></h2>
+
+                        <div class="buttons">
+
+                            <!-- EDIT BUTTON -->
+
+                            <a href="/edit-expense/<%= exp._id %>">
+
+                                <button class="edit-btn">
+                                    Edit
+                                </button>
+
+                            </a>
+
+                            <!-- DELETE BUTTON -->
+
+                            <form 
+                                action="/delete-expense/<%= exp._id %>" 
+                                method="POST"
+                            >
+
+                                <button class="delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            <% }) %>
+
+        </div>
+
+    </div>
+
+    <!-- CHART SCRIPT -->
+
+    <script>
+
+        const expenseData = <%- JSON.stringify(expenses) %>;
+
+        let food = 0;
+        let travel = 0;
+        let shopping = 0;
+        let bills = 0;
+        let entertainment = 0;
+
+        expenseData.forEach(exp => {
+
+            if(exp.category === "Food"){
+                food += exp.amount;
+            }
+
+            else if(exp.category === "Travel"){
+                travel += exp.amount;
+            }
+
+            else if(exp.category === "Shopping"){
+                shopping += exp.amount;
+            }
+
+            else if(exp.category === "Bills"){
+                bills += exp.amount;
+            }
+
+            else if(exp.category === "Entertainment"){
+                entertainment += exp.amount;
+            }
+
+        });
+
+        const ctx = document.getElementById("expenseChart");
+
+        new Chart(ctx, {
+
+            type: "pie",
+
+            data: {
+
+                labels: [
+                    "Food",
+                    "Travel",
+                    "Shopping",
+                    "Bills",
+                    "Entertainment"
+                ],
+
+                datasets: [{
+
+                    label: "Expenses",
+
+                    data: [
+                        food,
+                        travel,
+                        shopping,
+                        bills,
+                        entertainment
+                    ],
+
+                    backgroundColor: [
+                        "#00c6ff",
+                        "#0072ff",
+                        "#8b5cf6",
+                        "#10b981",
+                        "#f59e0b"
+                    ],
+
+                    borderWidth: 2
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                plugins: {
+
+                    legend: {
+
+                        labels: {
+                            color: "white"
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
