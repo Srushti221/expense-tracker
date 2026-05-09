@@ -189,9 +189,15 @@
 
     <!-- CHART SCRIPT -->
 
+    <!-- server-rendered JSON stored in a data attribute to avoid JS parser errors in some editors -->
+    <div id="expense-data" data-expenses='<%- JSON.stringify(expenses) %>' style="display:none"></div>
+
     <script>
 
-        const expenseData = <%- JSON.stringify(expenses) %>;
+        const expenseDataElement = document.getElementById("expense-data");
+        const expenseData = expenseDataElement
+            ? JSON.parse(expenseDataElement.dataset.expenses || "[]")
+            : [];
 
         let food = 0;
         let travel = 0;

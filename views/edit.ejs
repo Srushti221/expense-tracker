@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Edit Expense</title>
+
+</head>
+
+<body>
+
+    <h2>Edit Expense</h2>
+
+    <form action="/update-expense/<%= expense._id %>" method="POST">
+
+        <input
+            type="text"
+            name="title"
+            value="<%= expense.title %>"
+            required
+        >
+
+        <input
+            type="number"
+            name="amount"
+            value="<%= expense.amount %>"
+            required
+        >
+
+        <select name="category">
+
+            <option value="Food"
+                <%= expense.category === "Food" ? "selected" : "" %>>
+                Food
+            </option>
+
+            <option value="Travel"
+                <%= expense.category === "Travel" ? "selected" : "" %>>
+                Travel
+            </option>
+
+            <option value="Shopping"
+                <%= expense.category === "Shopping" ? "selected" : "" %>>
+                Shopping
+            </option>
+
+            <option value="Bills"
+                <%= expense.category === "Bills" ? "selected" : "" %>>
+                Bills
+            </option>
+
+            <option value="Entertainment"
+                <%= expense.category === "Entertainment" ? "selected" : "" %>>
+                Entertainment
+            </option>
+
+        </select>
+
+        <button type="submit">
+            Update Expense
+        </button>
+
+    </form>
+
+</body>
+
+</html>
